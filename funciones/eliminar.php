@@ -1,38 +1,39 @@
 <?php
-include_once("../config.inc.php");
-include_once("../funciones/sesiones.php");
-include_once("../funciones/acceso_bd.php");
-validarSesion();
+include_once __DIR__ . "/../config.inc.php";
+include_once __DIR__ . "/sesiones.php";
+include_once __DIR__ . "/acceso_bd.php";
+include_once __DIR__ . "/habitaciones.php";
+
+// Solo el administrador puede dar de baja habitaciones
 validarAdmin();
 
-$curl = "Location: ".$GLOBALS["raiz_sitio"]."admin/gestionar_habitaciones.php";
+/* Borrado lógico: la habitación se marca como inactiva (activo = 0).
+   Así se conserva la integridad referencial con detalle_reservacion y el historial
+   de reservaciones, y la habitación deja de aparecer en listados y búsquedas. */
+$cmensaje = "no_encontrada";
+$nid_habitacion = leerEntero($_GET, "id_habitacion");
 
-if (isset($_GET["id_habitacion"])) {
-
-    $pconexion = abrirConexion();
-    seleccionarBaseDatos($pconexion);
-    $cid_habitacion = $_GET["id_habitacion"];
-    
-    //Se obtiene el nombre de la imagen asociada a la habitación
-    $cquery = "SELECT imagen FROM habitaciones WHERE id_habitacion = $cid_habitacion";
-    $adatos = extraerRegistro($pconexion, $cquery);
-    
-    // Si tiene imagen asociada, eliminarla del servidor
-    if (!empty($adatos) && !empty($adatos['imagen'])) {
-        $ruta_imagen = "../imagenes/habitaciones/" . $adatos['imagen'];
-        if (file_exists($ruta_imagen)) {
-            unlink($ruta_imagen);
-            //Unlink elimina el archivo de la carpeta
-        }
+if ($nid_habitacion > 0) {
+    $pconexion = null;
+    try {
+        $pconexion = abrirConexion();
+        $nfilas = ejecutarSentencia(
+            $pconexion,
+            "UPDATE habitaciones SET activo = 0 WHERE id_habitacion = ? AND activo = 1",
+            "i",
+            array($nid_habitacion)
+        );
+        $cmensaje = ($nfilas > 0) ? "eliminada" : "no_encontrada";
     }
-
-    //Eliminar el registro de la base de datos
-    $cquery = "DELETE FROM habitaciones";
-    $cquery .= " WHERE id_habitacion = $cid_habitacion";
-    borrarDatos($pconexion, $cquery);
-    cerrarConexion($pconexion);
+    catch (mysqli_sql_exception $e) {
+        error_log("Error al dar de baja la habitación: " . $e->getMessage());
+        $cmensaje = "error_eliminar";
+    }
+    finally {
+        cerrarConexion($pconexion);
+    }
 }
 
-header($curl);
+header("Location: " . $GLOBALS["raiz_sitio"] . "admin/gestionar_habitaciones.php?mensaje=" . $cmensaje);
 exit();
 ?>

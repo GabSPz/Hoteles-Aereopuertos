@@ -1,181 +1,108 @@
-/* Contenedor Principal del Modal */
+/* Ventana emergente de detalles (documento que abre js/modal.js con window.open).
+   Es independiente de generales.css, por eso repite la paleta y la tipografía del sistema. */
+:root {
+    --color-primario: #0F2942;
+    --color-secundario: #1D5B8C;
+    --color-secundario-hover: #15466D;
+    --color-acento: #D99B26;
+    --color-fondo: #F4F6F9;
+    --color-borde: #DCE3EC;
+    --color-texto: #1E293B;
+    --color-texto-secundario: #475569;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    line-height: 1.5;
+    padding: 20px;
+}
+
 .contenedor-modal {
-    width: 90%;
-    max-width: 600px;
-    margin: 40px auto;
-    background: var(--blanco);
-    border-radius: 10px;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+    max-width: 620px;
+    margin: 0 auto;
+    background-color: #FFFFFF;
+    border-radius: 8px;
+    border-top: 5px solid var(--color-acento);
+    box-shadow: 0 4px 16px rgba(15, 41, 66, 0.15);
     overflow: hidden;
-    animation: slideIn 0.3s ease-out;
 }
 
-@keyframes slideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Header del Modal */
 .modal-header {
-    background: linear-gradient(135deg, var(--color-primario) 0%, var(--color-secundario) 100%);
-    color: var(--blanco);
-    padding: 30px 25px;
-    text-align: center;
-    border-bottom: 4px solid var(--color-secundario);
+    background-color: var(--color-primario);
+    color: #FFFFFF;
+    padding: 18px 22px;
 }
 
-.modal-header h2 {
-    font-size: 1.8rem;
-    margin-bottom: 8px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-}
-
-.modal-header p {
-    font-size: 0.95rem;
-    opacity: 0.95;
+.modal-hotel {
+    color: var(--color-acento);
+    font-size: 0.8rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1px;
-    font-weight: 500;
 }
 
-/* Imagen de la Habitación */
-.modal-imagen {
-    width: 100%;
-    height: 300px;
-    background: #f0f0f0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border-bottom: 1px solid var(--gris-claro);
+.modal-header h1 {
+    font-size: 1.4rem;
 }
 
 .modal-imagen img {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.3s ease;
+    height: 300px;
+    object-fit: cover;   /* sin deformar la proporción de la foto */
+    background-color: var(--color-fondo);
 }
 
-.modal-imagen:hover img {
-    transform: scale(1.05);
-}
-
-/* Contenido del Modal */
-.modal-info {
-    padding: 20px 25px;
-    border-bottom: 1px solid var(--gris-claro);
-    display: flex;
-    flex-direction: column;
-}
-
-.modal-info label {
-    font-weight: 700;
-    color: var(--color-primario);
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-}
-
-.modal-info p {
-    font-size: 1rem;
-    color: var(--color-texto);
-    line-height: 1.6;
-    word-wrap: break-word;
-}
-
-/* Sección de Precio */
 .modal-precio {
-    background: linear-gradient(to right, rgba(211, 47, 47, 0.05) 0%, rgba(211, 47, 47, 0.02) 100%);
-    padding: 20px 25px;
-    border-bottom: 1px solid var(--gris-claro);
-    text-align: center;
-}
-
-.modal-precio p {
-    font-size: 1.6rem;
+    font-size: 1.4rem;
     font-weight: 700;
-    color: var(--color-primario);
-    margin: 0;
+    color: var(--color-secundario);
+    padding: 14px 22px 6px;
 }
 
-/* Footer del Modal */
+.modal-info {
+    padding: 6px 22px;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.modal-etiqueta {
+    font-weight: 700;
+    color: var(--color-texto-secundario);
+}
+
+.modal-descripcion {
+    border-bottom: none;
+}
+
+.modal-descripcion p {
+    margin-top: 4px;
+}
+
 .modal-footer {
-    padding: 20px 25px;
-    text-align: center;
-    background: var(--blanco);
+    padding: 16px 22px 22px;
+    text-align: right;
 }
 
-/* Botón Cerrar */
 .btn-cerrar {
-    background-color: black;
-    color: var(--blanco);
+    padding: 10px 26px;
     border: none;
-    padding: 12px 40px;
     border-radius: 6px;
-    font-size: 1rem;
+    background-color: var(--color-secundario);
+    color: #FFFFFF;
+    font: inherit;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    min-width: 150px;
 }
 
-.btn-cerrar:hover {
-    background-color: var(--color-secundario);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
-}
-
-.btn-cerrar:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 6px rgba(211, 47, 47, 0.2);
-}
-
-/* Responsive */
-@media (max-width: 600px) {
-    .contenedor-modal {
-        width: 95%;
-        margin: 20px auto;
-    }
-
-    .modal-header {
-        padding: 20px 15px;
-    }
-
-    .modal-header h2 {
-        font-size: 1.4rem;
-    }
-
-    .modal-header p {
-        font-size: 0.85rem;
-    }
-
-    .modal-imagen {
-        height: 200px;
-    }
-
-    .modal-info,
-    .modal-precio,
-    .modal-footer {
-        padding: 15px;
-    }
-
-    .modal-precio p {
-        font-size: 1.4rem;
-    }
-
-    .btn-cerrar {
-        width: 100%;
-        min-width: auto;
-    }
+.btn-cerrar:hover,
+.btn-cerrar:focus-visible {
+    background-color: var(--color-secundario-hover);
 }

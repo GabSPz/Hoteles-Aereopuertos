@@ -1,279 +1,130 @@
-:root {
-    --color-primario: #D32F2F; /*Rojo del header*/
-    --color-secundario: #B71C1C; /*Rojo mas oscuro para hover*/
-    --color-texto: #333;
-    --color-fondo: #f4f4f4;
-    --blanco: #ffffff;
-    --gris-claro: #e0e0e0;
-}
+/* Carrito de reservaciones y comprobante de la reservación. */
 
-.contenedor-carrito {
-    width: 90%;
-    max-width: 1100px;
-    margin: 40px auto;
-    background: #fff;
-    padding: 40px;
-    border-radius: 10px;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
-}
-
-.contenedor-carrito h2 {
-    color: var(--color-primario, #D32F2F);
-    border-bottom: 2px solid #f0f0f0;
-    padding-bottom: 15px;
-    margin-bottom: 30px;
-    font-size: 1.8rem;
-}
-
-.tabla-responsive {
-    overflow-x: auto;
-}
-
-table.carrito {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 15px;
-    margin-bottom: 30px;
-}
-
-table.carrito thead th {
-    color: #777;
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    padding: 10px 20px;
-    border: none;
-    text-align: left;
-    letter-spacing: 1px;
-}
-
-table.carrito tbody tr {
-    background-color: #fff;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    transition: transform 0.2s;
-}
-
-table.carrito tbody tr:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.12);
-}
-
-table.carrito td {
-    padding: 20px;
-    vertical-align: middle;
-    border-top: 1px solid #eee;
-    border-bottom: 1px solid #eee;
-}
-
-table.carrito tbody tr td:first-child {
-    border-left: 1px solid #eee;
-    border-top-left-radius: 8px;
-    border-bottom-left-radius: 8px;
-}
-
-table.carrito tbody tr td:last-child {
-    border-right: 1px solid #eee;
-    border-top-right-radius: 8px;
-    border-bottom-right-radius: 8px;
-}
-
-.col-imagen img {
-    width: 80px;
-    height: 80px;
+table.carrito .col-imagen img {
+    display: block;
+    width: 100px;
+    height: 66px;
     object-fit: cover;
-    border-radius: 6px;
-    border: 1px solid #eee;
+    border-radius: 4px;
+    background-color: var(--color-fondo);
 }
 
 .info-hab strong {
     display: block;
-    font-size: 1.1rem;
-    color: #333;
-}
-.num-hab {
-    font-size: 0.9rem;
-    color: #888;
-    background: #f5f5f5;
-    padding: 2px 6px;
-    border-radius: 4px;
+    color: var(--color-primario);
 }
 
-.precio-unitario, .subtotal {
-    font-weight: bold;
-    color: #555;
+.num-hab {
+    font-size: 0.85rem;
+    color: var(--color-texto-secundario);
+}
+
+.precio-unitario,
+.subtotal {
+    white-space: nowrap;
 }
 
 .subtotal {
-    color: var(--color-primario, #D32F2F);
-    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-secundario);
 }
 
 .controles-cantidad {
     display: inline-flex;
     align-items: center;
-    background: #f5f5f5;
-    border-radius: 20px;
-    padding: 5px;
+    gap: 8px;
 }
 
 .controles-cantidad button {
-    background: #fff;
-    border: 1px solid #ddd;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--color-borde);
     border-radius: 50%;
+    background-color: var(--blanco);
+    color: var(--color-secundario);
+    font-weight: 700;
     cursor: pointer;
-    font-weight: bold;
-    color: #333;
-    transition: all 0.2s;
 }
 
 .controles-cantidad button:hover {
-    background: var(--color-primario, #D32F2F);
-    color: #fff;
-    border-color: var(--color-primario, #D32F2F);
+    background-color: var(--color-secundario);
+    color: var(--blanco);
 }
 
 .controles-cantidad span {
-    margin: 0 12px;
-    font-weight: bold;
-    min-width: 15px;
+    min-width: 22px;
     text-align: center;
+    font-weight: 700;
+}
+
+.btn-eliminar {
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 4px;
 }
 
 .btn-eliminar img {
     width: 24px;
-    opacity: 0.6;
-    transition: 0.2s;
-}
-.btn-eliminar:hover img {
-    opacity: 1;
-    transform: scale(1.1);
+    height: 24px;
+    transition: transform 0.2s;
 }
 
-/* Footer Totales */
+.btn-eliminar:hover img {
+    transform: scale(1.15);
+}
+
+.carrito-vacio {
+    text-align: center;
+    padding: 40px 20px !important;
+    color: var(--color-texto-secundario);
+}
+
+.carrito-vacio p {
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+}
+
 .total-row td {
-    padding: 10px 20px;
-    background: transparent;
-    border: none;
+    background-color: var(--color-fondo);
+    border-bottom: 1px solid var(--color-borde);
 }
 
 .total-final td {
-    border-top: 2px solid #eee;
-    padding-top: 20px;
-    font-size: 1.3rem;
-    color: #333;
+    background-color: var(--color-primario);
+    color: var(--blanco);
+    font-size: 1.15rem;
 }
 
-.total-final span {
-    color: var(--color-primario, #D32F2F);
-}
-
-/* Formulario */
+/* ---------- Formulario de fechas y pago ---------- */
 .form-fechas {
-    background: #f9fafb;
-    padding: 30px;
-    border-radius: 10px;
-    border: 1px solid #e0e0e0;
+    background-color: var(--color-tarjeta);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    border-top: 4px solid var(--color-acento);
+    padding: 20px;
+    margin-top: 10px;
 }
 
 .fechas-flex {
     display: flex;
-    gap: 30px;
-    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 20px;
 }
 
 .grupo-fecha {
-    flex: 1;
+    flex: 1 1 220px;
 }
 
-.grupo-fecha input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    margin-top: 5px;
+.grupo-fecha label {
+    display: block;
+    margin-bottom: 5px;
 }
 
-.btn-confirmar {
-    width: 100%;
-    background-color: var(--color-primario, #D32F2F);
-    color: white;
-    padding: 15px;
-    border: none;
-    border-radius: 6px;
-    font-size: 1.2rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-.btn-confirmar:hover {
-    background-color: #B71C1C;
-}
-
-.btn-accion {
-    display: inline-block;
-    padding: 10px 20px;
-    background-color: lightblue;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-    font-weight: bold;
-    transition: background 0.3s;
-    margin-bottom: 15px;
-}
-
-.btn-accion:hover {
-    background-color: #1565C0;
-}
-
-.btn-volver {
-    background-color: #757575;
-    font-size: 0.9rem;
-    padding: 8px 15px;
-    align-items: end;
-}
-
-.btn-volver:hover {
-    background-color: #616161;
-}
-
-.alerta-login {
-    text-align: center;
-    background: #fff3cd;
-    padding: 15px;
-    border-radius: 6px;
-    color: #856404;
-    border: 1px solid #ffeeba;
-}
-
-.carrito-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    margin-bottom: 20px;
-}
-
-.carrito-header h2 {
-    margin: 0;
-    font-size: 1.8rem;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* En pantallas pequeñas apila verticalmente */
-@media (max-width: 640px) {
-    .carrito-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
-
-    .btn-volver {
-        align-self: stretch;
-        text-align: center;
+@media print {
+    .form-fechas,
+    .btn-eliminar,
+    .controles-cantidad button {
+        display: none;
     }
 }

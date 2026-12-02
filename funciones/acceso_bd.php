@@ -1,137 +1,94 @@
 <?php
+/*
+ * Capa de acceso a datos.
+ *
+ * Todas las consultas se ejecutan con sentencias preparadas (mysqli_prepare).
+ * En PHP 8.2 mysqli lanza mysqli_sql_exception ante cualquier fallo; quien llama
+ * a estas funciones debe envolverlas en try / catch (mysqli_sql_exception $e)
+ * y mostrar un mensaje amigable dentro de la plantilla del sitio.
+ */
+include_once __DIR__ . "/../config.inc.php";
+
+// Comportamiento explícito: cualquier error de mysqli lanza una excepción
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+//--------------------------------------------------------------
 function abrirConexion() {
-    //funcion para abrir la conexion a la base de datos
-    $pconexion = mysqli_connect($GLOBALS["servidor"], $GLOBALS["usuario"], $GLOBALS["contrasena"]) or die(mysqli_connect_error());
+    // Abre la conexión con la base de datos configurada en config.inc.php
+    $pconexion = mysqli_connect(
+        $GLOBALS["servidor"],
+        $GLOBALS["usuario"],
+        $GLOBALS["contrasena"],
+        $GLOBALS["base_datos"]
+    );
+    mysqli_set_charset($pconexion, "utf8mb4");
     return $pconexion;
 }
 //--------------------------------------------------------------
-function seleccionarBaseDatos($pconexion) {
-    //funcion para seleccionar la base de datos
-    mysqli_select_db($pconexion, $GLOBALS["base_datos"]) or die(mysqli_connect_error($pconexion));
-}
-//--------------------------------------------------------------
 function cerrarConexion($pconexion) {
-    //funcion para cerrar la conexion a la base de datos
-    mysqli_close($pconexion);
+    // Cierra la conexión si sigue abierta
+    if ($pconexion instanceof mysqli) {
+        mysqli_close($pconexion);
+    }
 }
 //--------------------------------------------------------------
-function extraerRegistro($pconector, $cquery){
-
-    /*Lee información solicitada (a través de una sentencia SQL) de la base de datos y la almacena
-    en un arreglo que devuelve como parámetro de salida.
-    Advertencia: utilizar esta función únicamente cuando se espere un sólo registro como resultado */
-
-    $aregistro = array();
-    $lresult = mysqli_query($pconector, $cquery);
-    if (!$lresult){
-        $cerror = "No fue posible recuperar la información de la base de datos. <br>";
-        $cerror .= "SQL: $cquery <br>";
-        $cerror .= "Descripción:".mysqli_connect_error($pconector);
-        die($cerror);
+function prepararSentencia($pconexion, $csql, $ctipos = "", $aparametros = array()) {
+    /* Prepara y ejecuta una sentencia SQL con parámetros (marcadores ?).
+       $ctipos usa la notación de mysqli_stmt_bind_param: i = entero, d = decimal, s = cadena. */
+    $pstmt = mysqli_prepare($pconexion, $csql);
+    if ($ctipos !== "") {
+        mysqli_stmt_bind_param($pstmt, $ctipos, ...$aparametros);
     }
-    else{
-        if(mysqli_num_rows($lresult) > 0){
-            $aregistro = mysqli_fetch_assoc($lresult);
-        }
-    }
-
-    mysqli_free_result($lresult);
-    reset($aregistro);
-
-    return $aregistro;
+    mysqli_stmt_execute($pstmt);
+    return $pstmt;
 }
 //--------------------------------------------------------------
-function existeRegistro($pconector, $cquery){
+function extraerRegistro($pconexion, $csql, $ctipos = "", $aparametros = array()) {
+    // Devuelve un único registro como arreglo asociativo, o un arreglo vacío si no existe
+    $pstmt = prepararSentencia($pconexion, $csql, $ctipos, $aparametros);
+    $presultado = mysqli_stmt_get_result($pstmt);
+    $aregistro = mysqli_fetch_assoc($presultado);
+    mysqli_free_result($presultado);
+    mysqli_stmt_close($pstmt);
 
-    //Verifica la existencia de la información solicitada (a través de una sentencia SQL) en la base de datos
-    $lexiste_referencia = true;
-    $lresult = mysqli_query($pconector, $cquery);
-
-    if (!$lresult){
-        $cerror = "No fue posible recuperar la información de la base de datos.<br>";
-        $cerror .= "SQL: $cquery <br>";
-        $cerror .= mysqli_connect_error($pconector);
-        die($cerror);
-    }
-    else {
-        //Verifica que no existe un registro igual al que se va a insertar
-        if (mysqli_num_rows($lresult) == 0){
-            $lexiste_referencia = false;
-        }
-    }
-
-    //Libera la memoria asociada al resultado de la consulta
-    mysqli_free_result($lresult);
-
-    return $lexiste_referencia;
+    return $aregistro ?: array();
 }
 //--------------------------------------------------------------
-function insertarDatos($pconector, $cquery){
+function extraerRegistros($pconexion, $csql, $ctipos = "", $aparametros = array()) {
+    // Devuelve todos los registros como un arreglo de arreglos asociativos
+    $pstmt = prepararSentencia($pconexion, $csql, $ctipos, $aparametros);
+    $presultado = mysqli_stmt_get_result($pstmt);
+    $aregistros = mysqli_fetch_all($presultado, MYSQLI_ASSOC);
+    mysqli_free_result($presultado);
+    mysqli_stmt_close($pstmt);
 
-    //Inserta un registro en la base de datos
-    $lentrada_creada = false;
-    $lresult = mysqli_query($pconector, $cquery);
-    if (!$lresult){
-        $cerror = "Ocurrió un error al acceder a la base de datos. <br>";
-        $cerror .= "SQL: $cquery <br>";
-        $cerror .= "Descripción: ".mysqli_connect_error();
-        die($cerror);
-    }
-    else{
-        if (mysqli_affected_rows($pconector) > 0){
-            $lentrada_creada = true;
-        }
-    }
-    
-    return $lentrada_creada;
-
+    return $aregistros;
 }
 //--------------------------------------------------------------
-function editarDatos($pconector, $cquery){
-    //Modifica. edita o actualiza uno o más registros de la base de datos
-    $ledicion_completada = false;
-    $lresult = mysqli_query($pconector,$cquery);
-    if (!$lresult){
-        $cerror = "Ocurrió un error al acceder a la base de datos. <br>";
-        $cerror .= "SQL: $cquery <br>";
-        $cerror .= "Descripción: ".mysqli_connect_error($pconector);
-        die($cerror);
-    }
-    else{
-        $ledicion_completada = true;
-    }
-    return $ledicion_completada;
+function existeRegistro($pconexion, $csql, $ctipos = "", $aparametros = array()) {
+    // Indica si la consulta devuelve por lo menos un registro
+    return !empty(extraerRegistro($pconexion, $csql, $ctipos, $aparametros));
 }
 //--------------------------------------------------------------
-function borrarDatos($pconector,$cquery){
-    //Elimina uno o más registros de la base de datos
-    $laccion_completada = false;
-    $lresult = mysqli_query($pconector,$cquery);
-     if (!$lresult){
-        $cerror = "Ocurrió un error al acceder a la base de datos. <br>";
-        $cerror .= "SQL: $cquery <br>";
-        $cerror .= "Descripción: ".mysqli_connect_error($pconector);
-        die($cerror);
-    }
-    else{
-        $laccion_completada = true;
-    }
-    return $laccion_completada;
+function ejecutarSentencia($pconexion, $csql, $ctipos = "", $aparametros = array()) {
+    // Ejecuta INSERT, UPDATE o DELETE y devuelve el número de filas afectadas
+    $pstmt = prepararSentencia($pconexion, $csql, $ctipos, $aparametros);
+    $nfilas = mysqli_stmt_affected_rows($pstmt);
+    mysqli_stmt_close($pstmt);
+
+    return $nfilas;
 }
 //--------------------------------------------------------------
-function recuperarInfoHabitacion($cid_habitacion){
-
-    $adatos = array();
-
+function recuperarInfoHabitacion($nid_habitacion) {
+    // Datos de una habitación activa; arreglo vacío si no existe o fue dada de baja
     $pconexion = abrirConexion();
-    seleccionarBaseDatos($pconexion);
-
-    $cquery = "SELECT id_habitacion, codigo, categoria, descripcion, imagen, precio, capacidad, disponibles FROM habitaciones";
-    $cquery .= " WHERE id_habitacion = $cid_habitacion";
-
-    $adatos = extraerRegistro($pconexion, $cquery);
-    cerrarConexion($pconexion);
-
-    return $adatos;
+    try {
+        $csql = "SELECT id_habitacion, codigo, categoria, descripcion, imagen, precio, capacidad,"
+              . " disponibles, superficie_m2, tipo_camas"
+              . " FROM habitaciones WHERE id_habitacion = ? AND activo = 1";
+        return extraerRegistro($pconexion, $csql, "i", array((int)$nid_habitacion));
+    } finally {
+        cerrarConexion($pconexion);
+    }
 }
 ?>

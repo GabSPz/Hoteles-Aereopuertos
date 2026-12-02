@@ -1,93 +1,95 @@
 <?php
 include_once("../config.inc.php");
 include_once("../funciones/sesiones.php");
-include_once("../funciones/acceso_bd.php");
-include_once("../funciones/crear.php");
-//Página solo accesible para administradores
-validarSesion();
+//Página solo accesible para administradores (antes de procesar cualquier formulario)
 validarAdmin();
+include_once("../funciones/acceso_bd.php");
+include_once("../funciones/habitaciones.php");
+include_once("../funciones/crear.php");
+
+$amensaje = agregarHabitacion();
+
+// Si hubo un error se conservan los datos capturados para no volver a escribirlos
+$lconservar = ($amensaje !== null && $amensaje["tipo"] === "error");
+function valorPrevio($cclave, $lconservar) {
+    return $lconservar ? escapar(leerTexto($_POST, $cclave)) : "";
+}
+$ccategoria_previa = $lconservar ? leerTexto($_POST, "slct_categoria") : "";
+$ctitulo_pagina = "Agregar habitación";
+$aestilos_pagina = array("admin");
+$cseccion_activa = "administracion";
+include("../includes/encabezado.php");
 ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crear</title>
-    <link rel="stylesheet" href="../estilos/admin.css">
-    <link rel="stylesheet" href="../estilos/generales.css">
-    <link rel="icon" href="../imagenes/favicon.ico" type="image/x-icon">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-</head>
-<body>
-    <header>
-        <h1>Hotel Urbano <span style="font-size:0.6em; color:#666;">| Administraci&oacute;n</span></h1>
-    </header>
-    <nav>
-        <a href="../index.php">Ir al Sitio Web</a>
-        <a href="../funciones/logout.php" onclick="return confirm('¿Cerrar sesión?');">Cerrar Sesi&oacute;n <i class="fas fa-sign-out-alt"></i></a>
-    </nav>
-    <main>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-            <h2>Agregar Nueva Habitaci&oacute;n</h2>
-            <!-- Botón Volver en el cuerpo -->
-            <a href="gestionar_habitaciones.php" class="btn-accion btn-volver"><i class="fa fa-arrow-left"></i> Volver al listado</a>
+        <div class="titulo-pagina">
+            <h1>Agregar nueva habitación</h1>
+            <a href="<?php echo escapar(urlSitio("admin/gestionar_habitaciones.php")); ?>" class="btn btn-cancelar">Volver al listado</a>
         </div>
-        
-        <form id="crear_form" name="frm_agregar" action="<?php echo $_SERVER["PHP_SELF"]; ?>" method="POST" enctype="multipart/form-data">
-            <?php 
-            $mensaje = agregarHabitacion();
-            if($mensaje): ?>
-                <p class="estado"><?php echo $mensaje; ?></p>
+
+        <form id="crear_form" name="frm_agregar" class="formulario-admin" action="<?php echo escapar(urlSitio("admin/crear_habitacion.php")); ?>" method="POST" enctype="multipart/form-data">
+            <?php if ($amensaje !== null): ?>
+                <?php $lexito = $amensaje["tipo"] === "exito"; ?>
+                <p class="alerta <?php echo $lexito ? "alerta-exito" : "alerta-error"; ?>" role="<?php echo $lexito ? "status" : "alert"; ?>"><?php echo escapar($amensaje["texto"]); ?></p>
             <?php endif; ?>
 
             <table>
                 <tr>
                     <td><label for="codigo">C&oacute;digo:</label></td>
-                    <td><input type="text" id="codigo" name="txt_codigo" required placeholder="Ej: SVJR5" maxlength="5"></td>
+                    <td><input type="text" id="codigo" name="txt_codigo" required placeholder="Ej.: EST03" maxlength="5" value="<?php echo valorPrevio("txt_codigo", $lconservar); ?>"></td>
                 </tr>
                 <tr>
                     <td><label for="categoria">Categor&iacute;a:</label></td>
                     <td>
                         <select id="categoria" name="slct_categoria" required>
                             <option value="">-- Seleccionar --</option>
-                            <option value="Sencilla">Sencilla</option>
-                            <option value="Doble">Doble</option>
-                            <option value="Suite">Suite</option>
-                            <option value="Ejecutiva">Ejecutiva</option>
+                            <?php foreach (obtenerCategorias() as $ccategoria): ?>
+                                <option value="<?php echo escapar($ccategoria); ?>"<?php echo $ccategoria === $ccategoria_previa ? " selected" : ""; ?>><?php echo escapar($ccategoria); ?></option>
+                            <?php endforeach; ?>
                         </select>
                     </td>
                 </tr>
                 <tr>
-                    <td><label for="precio">Precio (MXN):</label></td>
-                    <td><input type="number" id="precio" name="txt_precio" step="0.01" min="0" required placeholder="0.00"></td>
+                    <td><label for="precio">Precio por noche (MXN):</label></td>
+                    <td><input type="number" id="precio" name="txt_precio" step="0.01" min="1" required placeholder="0.00" value="<?php echo valorPrevio("txt_precio", $lconservar); ?>"></td>
                 </tr>
                 <tr>
                     <td><label for="capacidad">Capacidad (personas):</label></td>
-                    <td><input type="number" id="capacidad" name="txt_capacidad" min="1" required></td>
+                    <td><input type="number" id="capacidad" name="txt_capacidad" min="1" max="10" required value="<?php echo valorPrevio("txt_capacidad", $lconservar); ?>"></td>
                 </tr>
                 <tr>
-                    <td><label for="disponibles">Cuartos disponibles:</label></td>
-                    <td>
-                        <input type="number" id="disponibles" name="txt_disponibles" min="0" required>
-                    </td>
+                    <td><label for="disponibles">Habitaciones disponibles:</label></td>
+                    <td><input type="number" id="disponibles" name="txt_disponibles" min="0" max="999" required value="<?php echo valorPrevio("txt_disponibles", $lconservar); ?>"></td>
+                </tr>
+                <tr>
+                    <td><label for="superficie">Superficie (m²):</label></td>
+                    <td><input type="number" id="superficie" name="txt_superficie" min="1" max="500" required value="<?php echo valorPrevio("txt_superficie", $lconservar); ?>"></td>
+                </tr>
+                <tr>
+                    <td><label for="camas">Tipo de camas:</label></td>
+                    <td><input type="text" id="camas" name="txt_camas" maxlength="100" required placeholder="Ej.: 2 camas matrimoniales" value="<?php echo valorPrevio("txt_camas", $lconservar); ?>"></td>
                 </tr>
                 <tr>
                     <td><label for="descripcion">Descripci&oacute;n:</label></td>
-                    <td><textarea id="descripcion" name="txt_descripcion" rows="4" required placeholder="Detalles de la habitación..."></textarea></td>
+                    <td><textarea id="descripcion" name="txt_descripcion" rows="4" required placeholder="Detalles de la habitación..."><?php echo valorPrevio("txt_descripcion", $lconservar); ?></textarea></td>
                 </tr>
                 <tr>
-                    <td><label for="imagen">Imagen:</label></td>
-                    <td><input type="file" id="imagen" name="fl_imagen" accept="image/*"></td>
+                    <td><label for="imagenes">Im&aacute;genes:</label></td>
+                    <td>
+                        <input type="file" id="imagenes" name="fl_imagenes[]" accept="image/jpeg,image/png,image/webp" multiple>
+                        <small class="ayuda">Puedes seleccionar una o varias im&aacute;genes JPG, PNG o WEBP (m&aacute;ximo 10, de hasta 2 MB cada una). La primera ser&aacute; la imagen principal. Si no subes ninguna, se mostrar&aacute; una imagen de respaldo.</small>
+                        <div id="vista_previa" class="vista-previa"></div>
+                    </td>
                 </tr>
                 <tr>
                     <td colspan="2">
-                        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
-                        <input type="submit" name="btn_agregar" value="Guardar Habitación">
+                        <div class="botones-formulario">
+                            <input type="submit" class="btn btn-primario" name="btn_agregar" value="Guardar Habitación">
+                            <a href="<?php echo escapar(urlSitio("admin/gestionar_habitaciones.php")); ?>" class="btn btn-cancelar"
+                               data-confirmar="¿Deseas cancelar el alta? Los datos capturados se perderán.">Cancelar</a>
+                        </div>
                     </td>
                 </tr>
             </table>
         </form>
-    </main>
-</body>
-<script src="../js/validaciones.js"></script>
-</html>
+<?php
+include("../includes/pie.php");
+?>

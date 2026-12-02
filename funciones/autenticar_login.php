@@ -1,31 +1,50 @@
 <?php
-include_once("../config.inc.php");
-include_once("acceso_bd.php");
-include_once("sesiones.php");
-//$curl = '';
-$curl = "Location:".$GLOBALS["raiz_sitio"]."login.php";
-if (isset($_POST['btn_login']) && $_POST['btn_login'] == 'Iniciar Sesión'){
-    $pconexion = abrirConexion();
-    seleccionarBaseDatos($pconexion);
+include_once __DIR__ . "/../config.inc.php";
+include_once __DIR__ . "/acceso_bd.php";
+include_once __DIR__ . "/sesiones.php";
 
-    $cusuario = $_POST['txt_usuario'];
-    $ccontrasena = $_POST['txt_contrasena'];
+$cdestino = "login.php";
 
-    $cquery = "SELECT id_usuario, nombre_usuario, contrasena, tipo_usuario FROM usuarios"; 
-    $cquery .= " WHERE (nombre_usuario='$cusuario')";
+if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST" && ($_POST["btn_login"] ?? "") === "Iniciar Sesión") {
 
-    $adatos = extraerRegistro($pconexion, $cquery);
+    $cusuario = is_string($_POST["txt_usuario"] ?? null) ? trim($_POST["txt_usuario"]) : "";
+    $ccontrasena = is_string($_POST["txt_contrasena"] ?? null) ? $_POST["txt_contrasena"] : "";
 
-    if (!empty($adatos) && $adatos['nombre_usuario'] == $cusuario && $adatos['contrasena'] == $ccontrasena){
-	   iniciarSesion($adatos);
-	   $curl = "Location:".$GLOBALS["raiz_sitio"]."index.php";
-     }
-     else {
-        $curl = "Location:".$GLOBALS["raiz_sitio"]."login.php?error=1";
-     }
-     cerrarConexion($pconexion);
+    if ($cusuario === "" || $ccontrasena === "") {
+        $cdestino = "login.php?error=datos";
+    }
+    else {
+        $pconexion = null;
+        try {
+            $pconexion = abrirConexion();
+            $adatos = extraerRegistro(
+                $pconexion,
+                "SELECT id_usuario, nombre_usuario, contrasena, tipo_usuario FROM usuarios WHERE nombre_usuario = ?",
+                "s",
+                array($cusuario)
+            );
+
+            // Las contraseñas se comparan en texto plano (requisito de la hoja de entrega)
+            if (!empty($adatos)
+                && $adatos["nombre_usuario"] === $cusuario
+                && hash_equals((string)$adatos["contrasena"], $ccontrasena)) {
+                iniciarSesion($adatos);
+                $cdestino = "index.php";
+            }
+            else {
+                $cdestino = "login.php?error=credenciales";
+            }
+        }
+        catch (mysqli_sql_exception $e) {
+            error_log("Error al iniciar sesión: " . $e->getMessage());
+            $cdestino = "login.php?error=servidor";
+        }
+        finally {
+            cerrarConexion($pconexion);
+        }
+    }
 }
 
-header($curl);
+header("Location: " . $GLOBALS["raiz_sitio"] . $cdestino);
 exit();
 ?>
