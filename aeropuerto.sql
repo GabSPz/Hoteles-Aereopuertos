@@ -123,22 +123,35 @@ INSERT INTO `usuarios` (`id_usuario`, `nombre_usuario`, `contrasena`, `email`, `
 INSERT INTO `habitaciones`
   (`id_habitacion`, `codigo`, `categoria`, `precio`, `disponibles`, `capacidad`, `superficie_m2`, `tipo_camas`, `descripcion`, `imagen`, `activo`) VALUES
 (1,  'EST01', 'Habitación Estándar',   1350.00, 12, 4, 20, '2 camas matrimoniales',
-     'Habitación funcional con ventanas de aislamiento acústico, escritorio, televisión y acceso rápido al servicio de traslados hacia las terminales.', NULL, 1),
+     'Habitación funcional con ventanas de aislamiento acústico, escritorio, televisión y acceso rápido al servicio de traslados hacia las terminales.', 'est01_1.jpg', 1),
 (2,  'EST02', 'Habitación Estándar',   1450.00,  8, 4, 20, '2 camas matrimoniales',
-     'Habitación estándar en piso alto con cortinas opacas para descansar entre vuelos, conexión inalámbrica gratuita y cafetera de cortesía.', NULL, 1),
+     'Habitación estándar en piso alto con cortinas opacas para descansar entre vuelos, conexión inalámbrica gratuita y cafetera de cortesía.', 'est02_1.jpg', 1),
 (3,  'LUJ01', 'Habitación de Lujo',    1890.00,  6, 4, 28, '2 camas matrimoniales',
-     'Habitación amplia con vista panorámica a las pistas, aislamiento acústico superior, cafetera de cortesía y baño con regadera de lluvia.', NULL, 1),
+     'Habitación amplia con vista panorámica a las pistas, aislamiento acústico superior, cafetera de cortesía y baño con regadera de lluvia.', 'luj01_1.jpg', 1),
 (4,  'LUJ02', 'Habitación de Lujo',    1990.00,  4, 4, 28, '2 camas matrimoniales',
-     'Habitación de lujo en esquina con doble ventanal hacia las terminales, sillón de descanso, frigobar surtido y servicio a la habitación las 24 horas.', NULL, 1),
+     'Habitación de lujo en esquina con doble ventanal hacia las terminales, sillón de descanso, frigobar surtido y servicio a la habitación las 24 horas.', 'luj02_1.jpg', 1),
 (5,  'EJE01', 'Ejecutiva de Negocios', 2250.00,  6, 2, 26, '1 cama extragrande',
-     'Diseñada para viajeros de negocios: escritorio ergonómico, conexión de alta velocidad, impresora a solicitud y traslado prioritario a la terminal.', NULL, 1),
+     'Diseñada para viajeros de negocios: escritorio ergonómico, conexión de alta velocidad, impresora a solicitud y traslado prioritario a la terminal.', 'eje01_1.jpg', 1),
 (6,  'EJE02', 'Ejecutiva de Negocios', 2390.00,  4, 2, 26, '1 cama extragrande',
-     'Habitación ejecutiva con área de trabajo independiente, acceso a la sala de juntas del hotel y registro de salida exprés para vuelos matutinos.', NULL, 1),
+     'Habitación ejecutiva con área de trabajo independiente, acceso a la sala de juntas del hotel y registro de salida exprés para vuelos matutinos.', 'eje02_1.jpg', 1),
 (7,  'FAM01', 'Habitación Familiar',   2490.00,  5, 5, 32, '2 camas matrimoniales y 1 sofá cama matrimonial',
-     'Ideal para escalas en grupo o en familia, con espacio para el equipaje, frigobar, televisión con canales infantiles y desayuno incluido.', NULL, 1),
+     'Ideal para escalas en grupo o en familia, con espacio para el equipaje, frigobar, televisión con canales infantiles y desayuno incluido.', 'fam01_1.jpg', 1),
 (8,  'FAM02', 'Habitación Familiar',   2590.00,  3, 5, 32, '2 camas matrimoniales y 1 sofá cama matrimonial',
-     'Habitación familiar con área de juegos para niños, cuna disponible a solicitud y traslado gratuito para toda la familia a la terminal.', NULL, 1),
+     'Habitación familiar con área de juegos para niños, cuna disponible a solicitud y traslado gratuito para toda la familia a la terminal.', 'fam02_1.jpg', 1),
 (9,  'PRI01', 'Habitación Principal',  3600.00,  2, 2, 35, '1 cama extragrande',
-     'Nuestra habitación más exclusiva: sala de estar independiente, aislamiento acústico total, bañera de hidromasaje y traslado privado a la terminal.', NULL, 1),
+     'Nuestra habitación más exclusiva: sala de estar independiente, aislamiento acústico total, bañera de hidromasaje y traslado privado a la terminal.', 'pri01_1.jpg', 1),
 (10, 'PRI02', 'Habitación Principal',  3850.00,  1, 2, 35, '1 cama extragrande',
-     'Habitación principal en el último piso con terraza privada y vista a las pistas, servicio de mayordomo y acceso a la sala de espera exclusiva.', NULL, 1);
+     'Habitación principal en el último piso con terraza privada y vista a las pistas, servicio de mayordomo y acceso a la sala de espera exclusiva.', 'pri02_1.jpg', 1);
+
+-- Galerías iniciales: la foto _1 también queda registrada como principal.
+INSERT INTO `imagenes_habitacion` (`id_habitacion`, `nombre_archivo`, `es_principal`) VALUES
+(1, 'est01_1.jpg', 1), (1, 'est01_2.jpg', 0), (1, 'est01_3.jpg', 0),
+(2, 'est02_1.jpg', 1), (2, 'est02_2.jpg', 0), (2, 'est02_3.jpg', 0),
+(3, 'luj01_1.jpg', 1), (3, 'luj01_2.jpg', 0), (3, 'luj01_3.jpg', 0),
+(4, 'luj02_1.jpg', 1), (4, 'luj02_2.jpg', 0), (4, 'luj02_3.jpg', 0),
+(5, 'eje01_1.jpg', 1), (5, 'eje01_2.jpg', 0), (5, 'eje01_3.jpg', 0),
+(6, 'eje02_1.jpg', 1), (6, 'eje02_2.jpg', 0), (6, 'eje02_3.jpg', 0),
+(7, 'fam01_1.jpg', 1), (7, 'fam01_2.jpg', 0), (7, 'fam01_3.jpg', 0),
+(8, 'fam02_1.jpg', 1), (8, 'fam02_2.jpg', 0), (8, 'fam02_3.jpg', 0),
+(9, 'pri01_1.jpg', 1), (9, 'pri01_2.jpg', 0), (9, 'pri01_3.jpg', 0),
+(10, 'pri02_1.jpg', 1), (10, 'pri02_2.jpg', 0), (10, 'pri02_3.jpg', 0);
