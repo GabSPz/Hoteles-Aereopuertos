@@ -5,7 +5,7 @@
  * Variable opcional que la página puede definir ANTES de incluir este archivo:
  *   $ascripts_pagina  Scripts propios, sin extensión. Ej.: array("modal", "carrusel").
  *
- * js/carrito.js (contador del carrito) y js/validaciones.js (validaciones y confirmaciones)
+ * js/carrito.js (carrito con cookies y contadores) y js/validaciones.js (validaciones y confirmaciones)
  * se cargan siempre, una sola vez.
  */
 $ascripts_pagina = isset($ascripts_pagina) && is_array($ascripts_pagina) ? $ascripts_pagina : array();

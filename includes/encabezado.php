@@ -45,7 +45,7 @@ $lplantilla_en_carrito = $cseccion_activa === "reservaciones"
     <?php foreach ($aestilos_pagina as $cestilo): ?>
     <link rel="stylesheet" href="<?php echo escapar(urlSitio("estilos/" . basename($cestilo) . ".css")); ?>">
     <?php endforeach; ?>
-    <!-- Raíz del sitio para los scripts (js/modal.js, js/carrito.js): ninguna ruta escrita a mano -->
+    <?php /* Raíz del sitio para los scripts (js/modal.js, js/carrito.js): ninguna ruta escrita a mano */ ?>
     <script>window.RAIZ_SITIO = <?php echo json_encode($GLOBALS["raiz_sitio"], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP); ?>;</script>
 </head>
 <body>
@@ -108,7 +108,7 @@ $lplantilla_en_carrito = $cseccion_activa === "reservaciones"
             </li>
             <?php endif; ?>
 
-            <!-- Acceso directo al carrito, visible para todos los roles -->
+            <?php /* Acceso directo al carrito, visible para todos los roles */ ?>
             <li class="menu-item menu-carrito">
                 <a class="menu-enlace<?php echo $lplantilla_en_carrito ? " activo" : ""; ?>" href="<?php echo escapar(urlSitio("carrito.php")); ?>" aria-label="Carrito de reservaciones"<?php echo $lplantilla_en_carrito ? ' aria-current="page"' : ""; ?>>
                     <svg class="icono-carrito" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">

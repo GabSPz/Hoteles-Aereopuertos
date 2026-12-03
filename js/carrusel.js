@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const trackWidth = track.scrollWidth;
             const containerWidth = track.parentElement.clientWidth;
             
-            // Si movernos más excede el ancho total, volvemos al inicio
+            // Avanza hasta el final; si ya estaba en el final, regresa al inicio
             const maxScroll = trackWidth - containerWidth;
 
             if (currentPosition < maxScroll) {
@@ -55,15 +55,3 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
-/*
-// Función para desplegar la descripción
-function toggleDetalles(id) {
-    const desc = document.getElementById('desc-' + id);
-    if (desc) {
-        if (desc.classList.contains('activo')) {
-            desc.classList.remove('activo');
-        } else {
-            desc.classList.add('activo');
-        }
-    }
-}*/

@@ -65,7 +65,7 @@ const Carrito = {
         this.actualizarContador();
     },
 
-    //Número total de habitaciones en el carrito (se muestra en el menú "Reservaciones")
+    //Número total de habitaciones en el carrito (se muestra en el botón Carrito de la barra y en "Ver carrito" del menú Reservaciones)
     actualizarContador: function() {
         const total = this.obtener().reduce((suma, item) => suma + (parseInt(item.cantidad, 10) || 0), 0);
         document.querySelectorAll('[data-contador-carrito]').forEach(el => { el.textContent = total; });
@@ -165,10 +165,10 @@ const Carrito = {
         let html = '';
         let totalPorNoche = 0;
 
-        // Ocultar o mostrar encabezados
         // "Vaciar carrito" solo se muestra cuando hay habitaciones
         if (accionesCarrito) accionesCarrito.hidden = (carrito.length === 0);
 
+        // Sin habitaciones: se ocultan los encabezados y se muestra el aviso de carrito vacío
         if (carrito.length === 0) {
             if(thead) thead.style.display = 'none';
 

@@ -3,12 +3,9 @@ include_once __DIR__ . "/acceso_bd.php";
 include_once __DIR__ . "/habitaciones.php";
 
 function obtenerTerminoBusqueda() {
-    // El término llega por GET (index.php y resultados.php) o por POST (compatibilidad); null si no se envió
+    // El término llega por GET desde los buscadores de index.php y resultados.php; null si no se envió
     if (isset($_GET["termino"])) {
         return leerTexto($_GET, "termino");
-    }
-    if (isset($_POST["txt_termino"])) {
-        return leerTexto($_POST, "txt_termino");
     }
     return null;
 }

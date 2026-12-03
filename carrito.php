@@ -15,7 +15,7 @@ include("includes/encabezado.php");
             <a href="<?php echo escapar(urlSitio("index.php#habitaciones")); ?>" class="btn btn-cancelar">Seguir viendo habitaciones</a>
         </div>
 
-        <!-- La tabla, las cantidades, los subtotales y el resumen los calcula js/carrito.js con la cookie carrito_aeropuerto -->
+        <?php /* La tabla, las cantidades, los subtotales y el resumen los calcula js/carrito.js con la cookie carrito_aeropuerto */ ?>
         <div class="carrito-distribucion">
             <section class="carrito-principal" aria-label="Habitaciones en el carrito">
                 <div class="tabla-responsiva">
@@ -31,11 +31,11 @@ include("includes/encabezado.php");
                             </tr>
                         </thead>
                         <tbody id="tabla-carrito">
-                            <!-- Se llena con JS -->
+                            <?php /* Se llena con JS */ ?>
                         </tbody>
                     </table>
                 </div>
-                <!-- Oculto mientras el carrito esté vacío; js/carrito.js lo muestra al haber habitaciones -->
+                <?php /* Oculto mientras el carrito esté vacío; js/carrito.js lo muestra al haber habitaciones */ ?>
                 <div class="carrito-acciones" hidden>
                     <button type="button" class="btn btn-peligro" onclick="Carrito.vaciar()">Vaciar carrito</button>
                 </div>

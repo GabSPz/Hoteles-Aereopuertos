@@ -59,7 +59,7 @@ include("../includes/encabezado.php");
                 <p class="alerta alerta-error" role="alert"><?php echo escapar($amensaje["texto"]); ?></p>
             <?php endif; ?>
 
-            <!-- El identificador no es editable: viaja oculto solo para saber qué registro actualizar -->
+            <?php /* El identificador no es editable: viaja oculto solo para saber qué registro actualizar */ ?>
             <input type="hidden" name="hdn_id" value="<?php echo (int)$adatos["id_habitacion"]; ?>">
 
             <table>

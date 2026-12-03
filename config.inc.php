@@ -5,7 +5,7 @@
 @config.inc.php
 Descripción: Archivo de configuración general de los parámetros del sistema
 
-Versión: 1.0    Creación: 25 de noviembre de 2026
+Versión: 1.0    Creación: 14 de noviembre de 2026
 Autores: Jiménez Rivera Jesús Everardo, Orduño Hara Buntarou Emiliano,
          Sánchez Peraza Gabriel
 ================================================================================

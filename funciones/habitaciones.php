@@ -23,11 +23,6 @@ function escapar($valor) {
     return htmlspecialchars((string)$valor, ENT_QUOTES, "UTF-8");
 }
 //--------------------------------------------------------------
-function argumentoJs($valor) {
-    // Convierte un valor PHP en un argumento JavaScript seguro dentro de un atributo onclick
-    return escapar(json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP));
-}
-//--------------------------------------------------------------
 function textoPersonas($ncapacidad) {
     // Concordancia singular / plural
     $ncapacidad = (int)$ncapacidad;

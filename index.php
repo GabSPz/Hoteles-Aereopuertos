@@ -23,7 +23,7 @@ include("includes/encabezado.php");
             </div>
         <?php endif; ?>
 
-        <!-- Formulario para buscar habitaciones -->
+        <?php /* Formulario para buscar habitaciones */ ?>
         <section class="buscador-principal" aria-labelledby="titulo-buscador">
             <h2 id="titulo-buscador">Encuentra tu habitación ideal</h2>
             <form id="form_busqueda" method="GET" action="<?php echo escapar(urlSitio("resultados.php")); ?>">
