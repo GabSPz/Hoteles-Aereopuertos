@@ -3,8 +3,6 @@
 -- Archivo de importación: aeropuerto.sql
 -- Equipo 3: Jiménez Rivera Jesús Everardo, Orduño Hara Buntarou Emiliano,
 --           Sánchez Peraza Gabriel
--- Compatible con MariaDB 10.4+ / MySQL 8.0+ (XAMPP)
---
 -- Credenciales de prueba (texto plano):
 --   Administrador:      admin   / admin123
 --   Huésped registrado: huesped / huesped123
