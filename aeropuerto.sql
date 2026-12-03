@@ -5,7 +5,7 @@
 --           Sánchez Peraza Gabriel
 -- Compatible con MariaDB 10.4+ / MySQL 8.0+ (XAMPP)
 --
--- Credenciales de prueba (texto plano, según la hoja de entrega):
+-- Credenciales de prueba (texto plano):
 --   Administrador:      admin   / admin123
 --   Huésped registrado: huesped / huesped123
 -- =============================================================================
@@ -65,7 +65,7 @@ CREATE TABLE `habitaciones` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
--- Imágenes adicionales de cada habitación (una o más por habitación)
+-- Imágenes de cada habitación (la principal, con es_principal = 1, y las adicionales)
 -- -----------------------------------------------------------------------------
 CREATE TABLE `imagenes_habitacion` (
   `id_imagen`      INT(11)      NOT NULL AUTO_INCREMENT,
