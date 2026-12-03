@@ -288,7 +288,7 @@
         var noches = Math.round((new Date(texto(salida) + 'T00:00:00') - new Date(texto(llegada) + 'T00:00:00')) / 86400000);
         var total = document.getElementById('total-estancia');
         var mensaje = '¿Confirmas el pago de tu reservación por ' + textoNoches(noches)
-                    + (total ? ' con un total de $' + total.textContent + ' MXN' : '') + '?'
+                    + (total && total.textContent !== '—' ? ' con un total de ' + total.textContent : '') + '?'
                     + '\nAl aceptar, también aceptas nuestros términos y condiciones.';
         if (!confirm(mensaje)) {
             e.preventDefault();

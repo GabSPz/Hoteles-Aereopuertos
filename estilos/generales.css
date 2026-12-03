@@ -192,6 +192,22 @@ h3 { font-size: 1.2rem; }
     margin-left: auto;
 }
 
+/* Botón de carrito: a la derecha, justo antes de "Mi cuenta" */
+.menu-carrito {
+    margin-left: auto;
+}
+
+.menu-carrito + .menu-derecha {
+    margin-left: 0;
+}
+
+.icono-carrito {
+    display: block;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+}
+
 .menu-enlace {
     display: flex;
     align-items: center;
@@ -512,6 +528,56 @@ textarea:focus {
     background-color: #F8FAFC;
 }
 
+/* ---------- Botones de ícono (editar y eliminar en el panel y en el carrito) ---------- */
+.grupo-iconos {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+    background-color: var(--color-tarjeta);
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.btn-icono .icono-accion {
+    display: block;
+    width: 20px;
+    height: 20px;
+    max-width: none;
+    object-fit: contain;
+    border-radius: 0;
+}
+
+.btn-icono-editar:hover,
+.btn-icono-editar:focus-visible {
+    background-color: #E3EDF6;
+    border-color: var(--color-secundario);
+}
+
+.btn-icono-eliminar:hover,
+.btn-icono-eliminar:focus-visible {
+    background-color: var(--color-error-fondo);
+    border-color: var(--color-error);
+}
+
+.btn-icono:focus-visible {
+    outline: 3px solid var(--color-acento);
+    outline-offset: 2px;
+}
+
 /* ---------- Galería de fotos de las tarjetas (js/galeria.js) ---------- */
 .galeria {
     position: relative;
@@ -663,8 +729,11 @@ body.modal-abierto {
     margin: 0 auto;
     padding: 25px 20px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
+    /* Dos columnas: el hotel ocupa el espacio libre y la navegación su ancho natural */
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 60px;
+    row-gap: 20px;
+    align-items: start;
     font-size: 0.9rem;
 }
 
@@ -693,8 +762,14 @@ body.modal-abierto {
         padding: 0 10px;
     }
 
-    .menu-derecha {
+    .menu-derecha,
+    .menu-carrito {
         margin-left: 0;
+    }
+
+    /* En pantallas angostas el carrito queda solo con el ícono y la insignia */
+    .menu-carrito-texto {
+        display: none;
     }
 
     .menu-derecha .submenu {
@@ -704,6 +779,12 @@ body.modal-abierto {
 
     .marca-nombre {
         font-size: 1.2rem;
+    }
+
+    /* Pie en una sola columna: hotel arriba y navegación debajo */
+    .pie-contenido {
+        grid-template-columns: 1fr;
+        padding: 20px 16px;
     }
 }
 

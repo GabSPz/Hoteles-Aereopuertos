@@ -57,23 +57,6 @@ table.carrito .col-imagen img {
     font-weight: 700;
 }
 
-.btn-eliminar {
-    border: none;
-    background: none;
-    cursor: pointer;
-    padding: 4px;
-}
-
-.btn-eliminar img {
-    width: 24px;
-    height: 24px;
-    transition: transform 0.2s;
-}
-
-.btn-eliminar:hover img {
-    transform: scale(1.15);
-}
-
 .carrito-vacio {
     text-align: center;
     padding: 40px 20px !important;
@@ -96,33 +79,161 @@ table.carrito .col-imagen img {
     font-size: 1.15rem;
 }
 
-/* ---------- Formulario de fechas y pago ---------- */
+/* ---------- Distribución: tabla a la izquierda y resumen a la derecha ---------- */
+.carrito-distribucion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+.carrito-acciones {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 15px;
+}
+
+.carrito-acciones[hidden] {
+    display: none;
+}
+
+/* ---------- Tarjeta "Resumen de tu reservación" (fechas y pago) ---------- */
+.resumen-reserva {
+    position: sticky;
+    top: 16px;
+}
+
 .form-fechas {
     background-color: var(--color-tarjeta);
     border-radius: var(--radio);
     box-shadow: var(--sombra);
     border-top: 4px solid var(--color-acento);
     padding: 20px;
-    margin-top: 10px;
 }
 
-.fechas-flex {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
+.form-fechas h2 {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
 }
 
 .grupo-fecha {
-    flex: 1 1 220px;
+    margin-bottom: 12px;
 }
 
 .grupo-fecha label {
     display: block;
     margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.grupo-fecha input {
+    width: 100%;
+}
+
+.resumen-lista {
+    margin: 16px 0 0;
+    border-top: 1px solid var(--color-borde);
+}
+
+.resumen-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.resumen-fila dt {
+    color: var(--color-texto-secundario);
+}
+
+.resumen-fila dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.resumen-total {
+    margin-top: 6px;
+    padding: 12px 14px;
+    border-bottom: none;
+    border-radius: var(--radio);
+    background-color: var(--color-primario);
+}
+
+.resumen-total dt,
+.resumen-total dd {
+    color: var(--blanco);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.resumen-total {
+    flex-wrap: wrap;
+}
+
+.resumen-total dt {
+    white-space: nowrap;
+}
+
+/* Si el importe no cabe junto a la etiqueta, baja de renglón alineado a la derecha */
+.resumen-total dd {
+    margin-left: auto;
+    font-size: 1.25rem;
+}
+
+.resumen-nota {
+    margin: 10px 0 0;
+    font-size: 0.9rem;
+    color: var(--color-texto-secundario);
+}
+
+.resumen-nota[hidden] {
+    display: none;
+}
+
+.resumen-botones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.resumen-botones .btn {
+    width: 100%;
+    text-align: center;
+}
+
+.resumen-reserva .alerta {
+    margin: 16px 0 0;
+}
+
+/* Tabletas y teléfonos: una sola columna, el resumen queda debajo de la tabla */
+@media (max-width: 900px) {
+    .carrito-distribucion {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .resumen-reserva {
+        position: static;
+    }
 }
 
 @media print {
-    .form-fechas,
+    .carrito-distribucion {
+        display: block;
+    }
+
+    .resumen-reserva {
+        position: static;
+        margin-top: 15px;
+    }
+
+    .resumen-botones,
+    .resumen-reserva .alerta,
+    .carrito-acciones,
     .btn-eliminar,
     .controles-cantidad button {
         display: none;

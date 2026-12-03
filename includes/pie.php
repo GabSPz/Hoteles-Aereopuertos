@@ -15,21 +15,17 @@ $ascripts_plantilla = array_values(array_unique(array_merge(array("carrito", "va
 
     <footer class="pie">
         <div class="pie-contenido">
-            <div>
+            <div class="pie-hotel">
                 <p class="pie-titulo">Hotel Terminal Aérea</p>
                 <p>Descanso y conexión a pasos de las terminales. Traslados al aeropuerto las 24 horas.</p>
             </div>
-            <div>
+            <div class="pie-navegacion">
                 <p class="pie-titulo">Navegación</p>
                 <ul class="pie-enlaces">
                     <li><a href="<?php echo escapar(urlSitio("index.php")); ?>">Inicio</a></li>
                     <li><a href="<?php echo escapar(urlSitio("resultados.php")); ?>">Buscar habitaciones</a></li>
                     <li><a href="<?php echo escapar(urlSitio("carrito.php")); ?>">Carrito de reservaciones</a></li>
                 </ul>
-            </div>
-            <div>
-                <p class="pie-titulo">Proyecto integrador</p>
-                <p>Desarrollo Web · Equipo 3 · 2026</p>
             </div>
         </div>
     </footer>

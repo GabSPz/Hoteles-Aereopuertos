@@ -15,70 +15,77 @@ include("includes/encabezado.php");
             <a href="<?php echo escapar(urlSitio("index.php#habitaciones")); ?>" class="btn btn-cancelar">Seguir viendo habitaciones</a>
         </div>
 
-        <!-- La tabla, las cantidades, los subtotales y el total los calcula js/carrito.js con la cookie carrito_aeropuerto -->
-        <div class="tabla-responsiva">
-            <table class="tabla carrito">
-                <thead>
-                    <tr>
-                        <th scope="col">Imagen</th>
-                        <th scope="col">Habitación</th>
-                        <th scope="col">Precio por noche</th>
-                        <th scope="col" class="centrado">Cantidad</th>
-                        <th scope="col">Subtotal por noche</th>
-                        <th scope="col" class="centrado">Quitar</th>
-                    </tr>
-                </thead>
-                <tbody id="tabla-carrito">
-                    <!-- Se llena con JS -->
-                </tbody>
-                <tfoot>
-                    <tr class="total-row">
-                        <td colspan="4" class="derecha"><strong>Total por noche:</strong></td>
-                        <td colspan="2"><strong>$<span id="total-noche">0.00</span></strong></td>
-                    </tr>
-                    <tr class="total-row">
-                        <td colspan="4" class="derecha">Noches de estancia:</td>
-                        <td colspan="2"><span id="dias-estancia">0</span></td>
-                    </tr>
-                    <tr class="total-row total-final">
-                        <td colspan="4" class="derecha"><strong>Total a pagar:</strong></td>
-                        <td colspan="2"><strong>$<span id="total-estancia">0.00</span> MXN</strong></td>
-                    </tr>
-                </tfoot>
-            </table>
+        <!-- La tabla, las cantidades, los subtotales y el resumen los calcula js/carrito.js con la cookie carrito_aeropuerto -->
+        <div class="carrito-distribucion">
+            <section class="carrito-principal" aria-label="Habitaciones en el carrito">
+                <div class="tabla-responsiva">
+                    <table class="tabla carrito">
+                        <thead>
+                            <tr>
+                                <th scope="col">Imagen</th>
+                                <th scope="col">Habitación</th>
+                                <th scope="col">Precio por noche</th>
+                                <th scope="col" class="centrado">Cantidad</th>
+                                <th scope="col">Subtotal por noche</th>
+                                <th scope="col" class="centrado">Quitar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-carrito">
+                            <!-- Se llena con JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Oculto mientras el carrito esté vacío; js/carrito.js lo muestra al haber habitaciones -->
+                <div class="carrito-acciones" hidden>
+                    <button type="button" class="btn btn-peligro" onclick="Carrito.vaciar()">Vaciar carrito</button>
+                </div>
+            </section>
+
+            <aside class="resumen-reserva" aria-labelledby="titulo-resumen">
+                <form action="<?php echo escapar(urlSitio("funciones/procesar_reserva.php")); ?>" method="POST" class="form-fechas">
+                    <h2 id="titulo-resumen">Resumen de tu reservación</h2>
+
+                    <div class="grupo-fecha">
+                        <label for="checkin">Fecha de llegada:</label>
+                        <input type="date" name="fecha_checkin" id="checkin" required min="<?php echo date('Y-m-d'); ?>">
+                    </div>
+                    <div class="grupo-fecha">
+                        <label for="checkout">Fecha de salida:</label>
+                        <input type="date" name="fecha_checkout" id="checkout" required min="<?php echo date('Y-m-d', strtotime('+1 day')); ?>">
+                    </div>
+
+                    <dl class="resumen-lista" aria-live="polite">
+                        <div class="resumen-fila">
+                            <dt>Noches de estancia</dt>
+                            <dd id="dias-estancia">—</dd>
+                        </div>
+                        <div class="resumen-fila">
+                            <dt>Total por noche</dt>
+                            <dd id="total-noche">$0.00</dd>
+                        </div>
+                        <div class="resumen-fila resumen-total">
+                            <dt>Total a pagar</dt>
+                            <dd id="total-estancia">—</dd>
+                        </div>
+                    </dl>
+                    <p class="resumen-nota" id="nota-fechas">Elige tus fechas de llegada y salida para calcular el total.</p>
+
+                    <input type="hidden" name="datos_reserva" id="datos_reserva_input">
+
+                    <?php if ($sesion_activa): ?>
+                        <div class="resumen-botones">
+                            <button type="submit" class="btn btn-primario btn-grande">Confirmar y pagar reservación</button>
+                            <a href="<?php echo escapar(urlSitio("index.php")); ?>" class="btn btn-cancelar"
+                               data-confirmar="¿Deseas cancelar la reservación? Tu carrito se conservará para más tarde.">Cancelar</a>
+                        </div>
+                    <?php else: ?>
+                        <div class="alerta alerta-aviso">
+                            Para confirmar tu reservación, por favor <a href="<?php echo escapar(urlSitio("login.php")); ?>">inicia sesión</a>.
+                        </div>
+                    <?php endif; ?>
+                </form>
+            </aside>
         </div>
-        <div class="acciones-pagina">
-            <button type="button" class="btn btn-peligro" onclick="Carrito.vaciar()">Vaciar carrito</button>
-        </div>
-
-        <form action="<?php echo escapar(urlSitio("funciones/procesar_reserva.php")); ?>" method="POST" class="form-fechas">
-            <h2>Detalles de tu estancia</h2>
-
-            <div class="fechas-flex">
-                <div class="grupo-fecha">
-                    <label for="checkin">Fecha de llegada:</label>
-                    <input type="date" name="fecha_checkin" id="checkin" required min="<?php echo date('Y-m-d'); ?>">
-                </div>
-                <div class="grupo-fecha">
-                    <label for="checkout">Fecha de salida:</label>
-                    <input type="date" name="fecha_checkout" id="checkout" required min="<?php echo date('Y-m-d', strtotime('+1 day')); ?>">
-                </div>
-            </div>
-
-            <input type="hidden" name="datos_reserva" id="datos_reserva_input">
-
-            <?php if ($sesion_activa): ?>
-                <div class="botones-formulario">
-                    <button type="submit" class="btn btn-primario btn-grande">Confirmar y pagar reservación</button>
-                    <a href="<?php echo escapar(urlSitio("index.php")); ?>" class="btn btn-cancelar"
-                       data-confirmar="¿Deseas cancelar la reservación? Tu carrito se conservará para más tarde.">Cancelar</a>
-                </div>
-            <?php else: ?>
-                <div class="alerta alerta-aviso">
-                    Para confirmar tu reservación, por favor <a href="<?php echo escapar(urlSitio("login.php")); ?>">inicia sesión</a>.
-                </div>
-            <?php endif; ?>
-        </form>
 <?php
 include("includes/pie.php");
 ?>

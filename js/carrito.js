@@ -6,6 +6,24 @@ const NOMBRE_COOKIE = 'carrito_aeropuerto';
 const RAIZ_CARRITO = window.RAIZ_SITIO || '';
 const IMAGEN_RESPALDO_CARRITO = RAIZ_CARRITO + 'imagenes/habitaciones/sin_imagen.jpg';
 
+// Importes con separador de miles, igual que el catálogo: $1,399.00
+const FORMATO_MONEDA = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function formatearMoneda(cantidad) {
+    return FORMATO_MONEDA.format(cantidad);
+}
+
+// "1 noche" / "5 noches"
+function textoNochesCarrito(n) {
+    return n + (n === 1 ? ' noche' : ' noches');
+}
+
+// Fecha local en formato AAAA-MM-DD (el mismo de <input type="date">)
+function fechaIsoLocal(fecha) {
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
 // Evita que un dato guardado en la cookie se interprete como HTML
 function escaparHtmlCarrito(texto) {
     return String(texto)
@@ -17,7 +35,7 @@ function escaparHtmlCarrito(texto) {
 }
 
 const Carrito = {
-    //Obtener datos de la cookie
+    //Obtener datos de la cookie (si no existe o está dañada, el carrito está vacío)
     obtener: function() {
         const cookies = document.cookie.split('; ');
         const cookie = cookies.find(c => c.startsWith(NOMBRE_COOKIE + '='));
@@ -30,10 +48,20 @@ const Carrito = {
         return [];
     },
 
-    //Guardar datos en la cookie (1 día de duración)
+    //Guardar datos en la cookie (1 día de duración). Un carrito vacío no se guarda como "[]": se borra la cookie
     guardar: function(carrito) {
+        if (!Array.isArray(carrito) || carrito.length === 0) {
+            this.borrarCookie();
+            return;
+        }
         const str = encodeURIComponent(JSON.stringify(carrito));
         document.cookie = `${NOMBRE_COOKIE}=${str}; path=/; max-age=86400; SameSite=Lax`;
+        this.actualizarContador();
+    },
+
+    //Borra la cookie del carrito (mismo path "/", max-age=0 y fecha de expiración en el pasado)
+    borrarCookie: function() {
+        document.cookie = `${NOMBRE_COOKIE}=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax`;
         this.actualizarContador();
     },
 
@@ -96,9 +124,28 @@ const Carrito = {
         }
         if (!confirm('¿Deseas vaciar el carrito? Se quitarán todas las habitaciones seleccionadas.')) return;
         // Borra la cookie del carrito
-        document.cookie = `${NOMBRE_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
-        this.actualizarContador();
+        this.borrarCookie();
         this.renderizarTabla();
+    },
+
+    //Tarjeta "Resumen de tu reservación": sin fechas válidas muestra "—" y una indicación
+    mostrarResumen: function(totalPorNoche, noches) {
+        const totalNoche = document.getElementById('total-noche');
+        const diasEstancia = document.getElementById('dias-estancia');
+        const totalEstancia = document.getElementById('total-estancia');
+        const notaFechas = document.getElementById('nota-fechas');
+        if (!totalNoche || !diasEstancia || !totalEstancia) return;
+
+        totalNoche.textContent = formatearMoneda(totalPorNoche);
+        if (noches > 0) {
+            diasEstancia.textContent = textoNochesCarrito(noches);
+            totalEstancia.textContent = formatearMoneda(totalPorNoche * noches) + ' MXN';
+            if (notaFechas) notaFechas.hidden = true;
+        } else {
+            diasEstancia.textContent = '—';
+            totalEstancia.textContent = '—';
+            if (notaFechas) notaFechas.hidden = false;
+        }
     },
 
     //Calcula subtotales, noches y total de la estancia
@@ -109,10 +156,8 @@ const Carrito = {
         if (!tbody) return;
 
         //Referencias a los elementos del DOM
-        const totalNocheSpan = document.getElementById('total-noche');
-        const diasEstanciaSpan = document.getElementById('dias-estancia');
-        const totalEstanciaSpan = document.getElementById('total-estancia');
         const inputData = document.getElementById('datos_reserva_input');
+        const accionesCarrito = document.querySelector('.carrito-acciones');
         const checkinInput = document.getElementById('checkin');
         const checkoutInput = document.getElementById('checkout');
 
@@ -121,6 +166,9 @@ const Carrito = {
         let totalPorNoche = 0;
 
         // Ocultar o mostrar encabezados
+        // "Vaciar carrito" solo se muestra cuando hay habitaciones
+        if (accionesCarrito) accionesCarrito.hidden = (carrito.length === 0);
+
         if (carrito.length === 0) {
             if(thead) thead.style.display = 'none';
 
@@ -132,9 +180,7 @@ const Carrito = {
                     </td>
                 </tr>`;
 
-            totalNocheSpan.innerText = '0.00';
-            diasEstanciaSpan.innerText = '0';
-            totalEstanciaSpan.innerText = '0.00';
+            this.mostrarResumen(0, 0);
             if(inputData) inputData.value = '';
             return;
         } else {
@@ -163,7 +209,7 @@ const Carrito = {
                             <span class="num-hab">${escaparHtmlCarrito(item.numero)}</span>
                         </div>
                     </td>
-                    <td class="precio-unitario">$${precio.toFixed(2)}</td>
+                    <td class="precio-unitario">${formatearMoneda(precio)}</td>
                     <td class="centrado">
                         <div class="controles-cantidad">
                             <button type="button" onclick="Carrito.cambiarCantidad(${id}, -1)" aria-label="Disminuir cantidad">-</button>
@@ -171,10 +217,10 @@ const Carrito = {
                             <button type="button" onclick="Carrito.cambiarCantidad(${id}, 1)" aria-label="Aumentar cantidad">+</button>
                         </div>
                     </td>
-                    <td class="subtotal">$${subtotal.toFixed(2)}</td>
+                    <td class="subtotal">${formatearMoneda(subtotal)}</td>
                     <td class="centrado">
-                        <button type="button" onclick="Carrito.eliminar(${id})" class="btn-eliminar" title="Quitar del carrito">
-                            <img src="${escaparHtmlCarrito(RAIZ_CARRITO + 'imagenes/borrar.svg')}" alt="Quitar del carrito">
+                        <button type="button" onclick="Carrito.eliminar(${id})" class="btn-icono btn-icono-eliminar btn-eliminar" title="Quitar del carrito" aria-label="Quitar del carrito">
+                            <img src="${escaparHtmlCarrito(RAIZ_CARRITO + 'imagenes/borrar.svg')}" class="icono-accion" width="20" height="20" alt="">
                         </button>
                     </td>
                 </tr>
@@ -192,13 +238,8 @@ const Carrito = {
             }
         }
 
-        //Calcular total estancia
-        let totalEstancia = totalPorNoche * dias;
-
-        //Actualizar totales en el DOM
-        totalNocheSpan.innerText = totalPorNoche.toFixed(2);
-        diasEstanciaSpan.innerText = dias;
-        totalEstanciaSpan.innerText = totalEstancia.toFixed(2);
+        //Actualizar el resumen de la reservación
+        this.mostrarResumen(totalPorNoche, dias);
 
         //Actualizar input oculto
         if(inputData) inputData.value = JSON.stringify(carrito);
@@ -221,17 +262,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const checkin = document.getElementById('checkin');
         const checkout = document.getElementById('checkout');
 
-        //La fecha de salida mínima es el día siguiente a la llegada
+        //La llegada mínima es hoy y la salida mínima es el día siguiente a la llegada
+        const hoy = new Date();
+        const manana = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
+        if (checkin) checkin.min = fechaIsoLocal(hoy);
+        if (checkout && !(checkin && checkin.value)) checkout.min = fechaIsoLocal(manana);
+
         const actualizarFechas = function() {
             if (checkin.value) {
                 const fechaLlegada = new Date(checkin.value + 'T00:00:00');
                 const fechaMinSalida = new Date(fechaLlegada);
                 fechaMinSalida.setDate(fechaLlegada.getDate() + 1);
-
-                const mes = (fechaMinSalida.getMonth() + 1).toString().padStart(2, '0');
-                const dia = fechaMinSalida.getDate().toString().padStart(2, '0');
-                const anio = fechaMinSalida.getFullYear();
-                const minStr = `${anio}-${mes}-${dia}`;
+                const minStr = fechaIsoLocal(fechaMinSalida);
 
                 checkout.min = minStr;
 

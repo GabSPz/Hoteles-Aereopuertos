@@ -29,6 +29,10 @@ $cplantilla_nombre = (string)($_SESSION["cnombre_usuario"] ?? "");
 $fmenu_activo = function ($cseccion) use ($cseccion_activa) {
     return $cseccion === $cseccion_activa ? " activo" : "";
 };
+
+// El botón de carrito se resalta solo en carrito.php (sección "reservaciones")
+$lplantilla_en_carrito = $cseccion_activa === "reservaciones"
+    && basename((string)($_SERVER["SCRIPT_NAME"] ?? "")) === "carrito.php";
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -103,6 +107,21 @@ $fmenu_activo = function ($cseccion) use ($cseccion_activa) {
                 </ul>
             </li>
             <?php endif; ?>
+
+            <!-- Acceso directo al carrito, visible para todos los roles -->
+            <li class="menu-item menu-carrito">
+                <a class="menu-enlace<?php echo $lplantilla_en_carrito ? " activo" : ""; ?>" href="<?php echo escapar(urlSitio("carrito.php")); ?>" aria-label="Carrito de reservaciones"<?php echo $lplantilla_en_carrito ? ' aria-current="page"' : ""; ?>>
+                    <svg class="icono-carrito" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21 7H6"/>
+                            <circle cx="10" cy="20" r="1.5"/>
+                            <circle cx="18" cy="20" r="1.5"/>
+                        </g>
+                    </svg>
+                    <span class="menu-carrito-texto">Carrito</span>
+                    <span class="contador-carrito" data-contador-carrito>0</span>
+                </a>
+            </li>
 
             <li class="menu-item menu-desplegable menu-derecha">
                 <button type="button" class="menu-enlace<?php echo $fmenu_activo("cuenta"); ?>" aria-haspopup="true">Mi cuenta <span class="flecha" aria-hidden="true">▾</span></button>

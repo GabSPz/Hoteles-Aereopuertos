@@ -149,11 +149,15 @@ function listarHabitacionesAdmin() {
             $ccontenido .= "<td class=\"separador\"></td>";
             $ccontenido .= "<td>" . escapar($adatos["descripcion"]) . "</td>";
             $ccontenido .= "<td class=\"separador\"></td>";
-            $ccontenido .= "<td class=\"acciones\"><a href=\"" . escapar(urlSitio("admin/editar_habitacion.php?id_habitacion=" . $nid)) . "\" title=\"Editar la habitación " . escapar($adatos["codigo"]) . "\">";
-            $ccontenido .= "<img src=\"" . escapar(urlSitio("imagenes/editar.svg")) . "\" class=\"icono-accion\" alt=\"Editar\"></a>";
-            $ccontenido .= "<a href=\"" . escapar(urlSitio("funciones/eliminar.php?id_habitacion=" . $nid)) . "\" title=\"Eliminar la habitación " . escapar($adatos["codigo"]) . "\""
+            $ccontenido .= "<td class=\"acciones\"><div class=\"grupo-iconos\">";
+            $ccontenido .= "<a href=\"" . escapar(urlSitio("admin/editar_habitacion.php?id_habitacion=" . $nid)) . "\" class=\"btn-icono btn-icono-editar\""
+                         . " title=\"Editar la habitación " . escapar($adatos["codigo"]) . "\" aria-label=\"Editar la habitación " . escapar($adatos["codigo"]) . "\">";
+            $ccontenido .= "<img src=\"" . escapar(urlSitio("imagenes/editar.svg")) . "\" class=\"icono-accion\" width=\"20\" height=\"20\" alt=\"\"></a>";
+            $ccontenido .= "<a href=\"" . escapar(urlSitio("funciones/eliminar.php?id_habitacion=" . $nid)) . "\" class=\"btn-icono btn-icono-eliminar\""
+                         . " title=\"Eliminar la habitación " . escapar($adatos["codigo"]) . "\" aria-label=\"Eliminar la habitación " . escapar($adatos["codigo"]) . "\""
                          . " data-confirmar=\"" . escapar("¿Estás seguro de que deseas eliminar la habitación " . $adatos["codigo"] . "? Dejará de mostrarse en el catálogo.") . "\">";
-            $ccontenido .= "<img src=\"" . escapar(urlSitio("imagenes/borrar.svg")) . "\" class=\"icono-accion\" alt=\"Eliminar\"></a></td>";
+            $ccontenido .= "<img src=\"" . escapar(urlSitio("imagenes/borrar.svg")) . "\" class=\"icono-accion\" width=\"20\" height=\"20\" alt=\"\"></a>";
+            $ccontenido .= "</div></td>";
             $ccontenido .= "</tr>";
         }
     }

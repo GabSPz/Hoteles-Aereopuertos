@@ -9,7 +9,7 @@
     font-size: 0.92rem;
 }
 
-.tabla-admin td img {
+.tabla-admin td > img {
     border-radius: 4px;
     object-fit: cover;
     height: 66px;
@@ -45,20 +45,11 @@ td.categoria-vacia {
     text-align: center;
 }
 
-td.acciones {
+/* La columna Acciones ocupa solo lo que miden sus dos botones */
+.tabla-admin td.acciones {
+    width: 1%;
     white-space: nowrap;
-}
-
-.icono-accion {
-    width: 26px;
-    height: 26px;
-    margin: 0 5px;
     vertical-align: middle;
-    transition: transform 0.2s;
-}
-
-.icono-accion:hover {
-    transform: scale(1.15);
 }
 
 /* ---------- Formularios de alta y edición ---------- */
